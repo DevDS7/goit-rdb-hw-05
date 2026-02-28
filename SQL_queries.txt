@@ -1,0 +1,53 @@
+1.
+
+SELECT od.*, (SELECT customer_id FROM orders as o WHERE od.order_id = o.id) as customer_id
+FROM order_details as od;
+
+2.
+
+SELECT od.*
+FROM order_details as od
+WHERE order_id IN (SELECT id FROM orders AS o WHERE o.shipper_id=3);
+
+
+3.
+
+SELECT temp_table.order_id, AVG(temp_table.quantity) AS avg_quantity
+FROM (SELECT * FROM order_details WHERE quantity > 10) AS temp_table
+GROUP BY temp_table.order_id;
+
+4.
+
+WITH temp_table_1 AS (SELECT * FROM order_details WHERE quantity > 10)
+SELECT temp_table_1.order_id, AVG(temp_table_1.quantity) AS avg_quantity
+FROM temp_table_1
+GROUP BY temp_table_1.order_id;
+
+5.
+
+DROP FUNCTION IF EXISTS DivideNumbers;
+
+DELIMITER //
+
+CREATE FUNCTION DivideNumbers(input_number_1 FLOAT, input_number_2 FLOAT)
+RETURNS FLOAT
+DETERMINISTIC
+NO SQL
+BEGIN
+    DECLARE result FLOAT;
+    SET result = input_number_1 / input_number_2;
+    RETURN result;
+END//
+
+DELIMITER ;
+
+
+5_result.
+
+SELECT
+  od.order_id,
+  od.product_id,
+  od.quantity,
+  DivideNumbers(od.quantity, 2.0) AS quantity_divided
+FROM order_details od
+LIMIT 10;
